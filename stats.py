@@ -4,6 +4,11 @@ Print data quality stats on the SQLite DB.  Run after ingest.py.
 Usage:
     python stats.py
 """
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
+
 from src.storage.db import DB_PATH, get_connection
 
 

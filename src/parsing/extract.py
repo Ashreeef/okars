@@ -73,7 +73,7 @@ def extract_km(text: str) -> int | None:
     raw = re.sub(r"[\s.,]", "", m.group(1))
     try:
         val = int(raw)
-        return val if 0 < val < 2_000_000 else None
+        return val if 0 <= val < 2_000_000 else None
     except ValueError:
         return None
 
