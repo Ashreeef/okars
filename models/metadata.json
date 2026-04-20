@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "training_date": "2026-04-20",
+  "n_training_rows": 66432,
+  "n_test_rows": 16609,
+  "metrics": {
+    "mdape_overall": 10.08,
+    "mdape_top20_avg": 8.66,
+    "wmape": 42.64,
+    "mape": 44.86,
+    "p10_p90_coverage": 76.97
+  },
+  "features": {
+    "numeric": [
+      "age",
+      "km_extracted",
+      "log_km",
+      "km_per_year",
+      "photos_count",
+      "is_from_store",
+      "wilaya_tier",
+      "listing_year",
+      "listing_month"
+    ],
+    "categorical": [
+      "make",
+      "model",
+      "fuel",
+      "transmission",
+      "wilaya"
+    ]
+  },
+  "target": "log10(price_dzd)",
+  "price_range_dzd": [
+    500000,
+    150000000
+  ],
+  "year_range": [
+    1995,
+    2026
+  ],
+  "top20_cohort_mdapes": {
+    "Livan X3": 1.9,
+    "Volkswagen T-Roc": 4.0,
+    "Fiat 500": 4.9,
+    "Fiat 500X": 5.7,
+    "Renault Clio 4": 6.0,
+    "Hyundai i10": 6.3,
+    "Renault Clio 5": 7.0,
+    "Kia Picanto": 7.7,
+    "Peugeot 208": 8.6,
+    "Dacia Sandero": 9.2,
+    "Seat Ibiza": 9.2,
+    "Hyundai Accent": 9.3,
+    "Volkswagen Polo": 9.4,
+    "Volkswagen Tiguan": 10.2,
+    "Peugeot 207": 10.7,
+    "Volkswagen Golf 7": 10.8,
+    "Renault Symbol": 11.3,
+    "Seat León": 11.3,
+    "Renault Kangoo": 14.8,
+    "Renault Mégane": 14.9
+  },
+  "decision": "CONTINUE",
+  "phase": "validation_complete"
+}

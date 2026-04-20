@@ -106,18 +106,23 @@ _MODEL_MAP: list[tuple[str, str, str]] = [
     ("lodgy", "Dacia", "Lodgy"),
 
     # ── Peugeot ──
-    ("3008", "Peugeot", "3008"),
-    ("5008", "Peugeot", "5008"),
-    ("2008", "Peugeot", "2008"),
-    ("508", "Peugeot", "508"),
-    ("408", "Peugeot", "408"),
-    ("308", "Peugeot", "308"),
-    ("301", "Peugeot", "301"),
-    ("208", "Peugeot", "208"),
-    ("207", "Peugeot", "207"),
-    ("206", "Peugeot", "206"),
-    ("405", "Peugeot", "405"),
-    ("406", "Peugeot", "406"),
+    # All number models MUST use composite "peugeot XXXX" keys.
+    # Bare numbers like "2008", "308", "208" are valid years and engine specs —
+    # they match far too broadly as standalone substrings.
+    ("peugeot 3008", "Peugeot", "3008"),
+    ("peugeot 5008", "Peugeot", "5008"),
+    ("peugeot 2008", "Peugeot", "2008"),
+    ("peugeot 508", "Peugeot", "508"),
+    ("peugeot 408", "Peugeot", "408"),
+    ("peugeot 308", "Peugeot", "308"),
+    ("peugeot 301", "Peugeot", "301"),
+    ("peugeot 208", "Peugeot", "208"),
+    ("peugeot 207", "Peugeot", "207"),
+    ("peugeot 206", "Peugeot", "206"),
+    ("peugeot 405", "Peugeot", "405"),
+    ("peugeot 406", "Peugeot", "406"),
+    ("peugeot partner", "Peugeot", "Partner"),
+    ("peugeot expert", "Peugeot", "Expert"),
     ("partner", "Peugeot", "Partner"),
     ("expert", "Peugeot", "Expert"),
 
@@ -179,6 +184,8 @@ _MODEL_MAP: list[tuple[str, str, str]] = [
     ("seat ibiza", "Seat", "Ibiza"),
     ("ibiza", "Seat", "Ibiza"),
     ("seat leon", "Seat", "León"),
+    ("seat león", "Seat", "León"),
+    ("leoncino", "Iveco", None),   # guard: must precede ("leon",) to avoid "leoncino" → León
     ("leon", "Seat", "León"),
     ("seat ateca", "Seat", "Ateca"),
     ("ateca", "Seat", "Ateca"),
@@ -292,6 +299,7 @@ _MAKE_ALIASES: dict[str, str] = {
     "mg": "MG",
     "great wall": "Great Wall",
     "dfsk": "DFSK",
+    "iveco": "Iveco",
 }
 
 
