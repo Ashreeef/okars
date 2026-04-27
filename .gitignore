@@ -1,5 +1,8 @@
+# Environment
 .env
 .venv/
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
@@ -10,8 +13,30 @@ dist/
 build/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+
+# Data
 data/raw/
 data/interim/
 data/processed/
-data/ouedkniss.db
+data/
+db/
+
+# Model artifacts — large binary files
+models/*.pkl
+models/*.lgb
+models/*.cbm
+!models/metadata.json
+!models/cat_levels.json
+
+# Notebooks
 notebooks/.ipynb_checkpoints/
+notebooks/**/.ipynb_checkpoints/
+
+# Kaggle export data (keep docs, not data)
+kaggle_export/data/
+kaggle_export/*.csv
+
+# OS
+.DS_Store
+Thumbs.db

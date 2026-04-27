@@ -1,5 +1,5 @@
 """
-Parse raw JSON pages into SQLite.  Run after scrape.py.
+Parse raw JSON pages into Postgres.  Run after scrape.py.
 
 Usage:
     python ingest.py                # ingest today's raw pages
@@ -15,7 +15,7 @@ from pathlib import Path
 from src.parsing.extract import extract_fuel, extract_km, extract_transmission, extract_year
 from src.parsing.normalize import normalize_title
 from src.parsing.schema import RawListing
-from src.storage.db import get_connection, init_db, upsert_listing
+from src.storage.db import get_connection, run_migrations, upsert_listing
 
 logging.basicConfig(
     level=logging.INFO,
@@ -89,7 +89,7 @@ def ingest(run_date: date):
     logger.info(f"Ingesting {len(pages)} pages from {day_dir}")
 
     conn = get_connection()
-    init_db(conn)
+    run_migrations(conn)
     total = 0
 
     for page_path in pages:

@@ -1,70 +1,78 @@
-import sqlite3
+import json
+import os
 from pathlib import Path
 
-DB_PATH = Path("data/ouedkniss.db")
+import psycopg
+from psycopg.rows import dict_row
+
+_DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
 
-def get_connection() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
-    conn.execute("PRAGMA foreign_keys=ON")
-    return conn
+def get_connection() -> psycopg.Connection:
+    return psycopg.connect(_DATABASE_URL, row_factory=dict_row)
 
 
-def init_db(conn: sqlite3.Connection):
-    conn.executescript("""
-        CREATE TABLE IF NOT EXISTS listings (
-            id              TEXT PRIMARY KEY,
-            title           TEXT,
-            slug            TEXT,
-            description     TEXT,
-            price           REAL,
-            price_unit      TEXT,
-            price_type      TEXT,
-            status          TEXT,
-            created_at      TEXT,
-            is_from_store   INTEGER,
-            photos_count    INTEGER,
-            user_id         TEXT,
-            category_slug   TEXT,
-            like_count      INTEGER,
-            wilaya          TEXT,
-            commune         TEXT,
-            make            TEXT,
-            model           TEXT,
-            year_extracted  INTEGER,
-            km_extracted    INTEGER,
-            fuel            TEXT,
-            transmission    TEXT,
-            specs_json      TEXT,
-            scraped_at      TEXT,
-            raw_payload     TEXT
-        );
-
-        CREATE INDEX IF NOT EXISTS idx_make_model   ON listings(make, model);
-        CREATE INDEX IF NOT EXISTS idx_price        ON listings(price);
-        CREATE INDEX IF NOT EXISTS idx_wilaya       ON listings(wilaya);
-        CREATE INDEX IF NOT EXISTS idx_year         ON listings(year_extracted);
-    """)
+def run_migrations(conn: psycopg.Connection) -> None:
+    migrations_dir = Path(__file__).parent / "migrations"
+    sql_files = sorted(migrations_dir.glob("*.sql"))
+    for path in sql_files:
+        conn.execute(path.read_text(encoding="utf-8"))
     conn.commit()
 
 
-def upsert_listing(conn: sqlite3.Connection, row: dict):
+def upsert_listing(conn: psycopg.Connection, row: dict) -> None:
+    # Serialise any dict/list fields that must go into JSONB columns
+    specs = row.get("specs_json")
+    if isinstance(specs, (dict, list)):
+        specs = json.dumps(specs)
+    payload = row.get("raw_payload")
+    if isinstance(payload, (dict, list)):
+        payload = json.dumps(payload)
+
     conn.execute(
         """
-        INSERT OR REPLACE INTO listings (
+        INSERT INTO listings (
             id, title, slug, description, price, price_unit, price_type, status,
             created_at, is_from_store, photos_count, user_id, category_slug, like_count,
             wilaya, commune, make, model, year_extracted, km_extracted, fuel, transmission,
             specs_json, scraped_at, raw_payload
         ) VALUES (
-            :id, :title, :slug, :description, :price, :price_unit, :price_type, :status,
-            :created_at, :is_from_store, :photos_count, :user_id, :category_slug, :like_count,
-            :wilaya, :commune, :make, :model, :year_extracted, :km_extracted, :fuel, :transmission,
-            :specs_json, :scraped_at, :raw_payload
+            %(id)s, %(title)s, %(slug)s, %(description)s, %(price)s, %(price_unit)s,
+            %(price_type)s, %(status)s, %(created_at)s, %(is_from_store)s, %(photos_count)s,
+            %(user_id)s, %(category_slug)s, %(like_count)s, %(wilaya)s, %(commune)s,
+            %(make)s, %(model)s, %(year_extracted)s, %(km_extracted)s, %(fuel)s,
+            %(transmission)s, %(specs_json)s, %(scraped_at)s, %(raw_payload)s
         )
+        ON CONFLICT (id) DO UPDATE SET
+            title           = EXCLUDED.title,
+            slug            = EXCLUDED.slug,
+            description     = EXCLUDED.description,
+            price           = EXCLUDED.price,
+            price_unit      = EXCLUDED.price_unit,
+            price_type      = EXCLUDED.price_type,
+            status          = EXCLUDED.status,
+            is_from_store   = EXCLUDED.is_from_store,
+            photos_count    = EXCLUDED.photos_count,
+            category_slug   = EXCLUDED.category_slug,
+            like_count      = EXCLUDED.like_count,
+            wilaya          = EXCLUDED.wilaya,
+            commune         = EXCLUDED.commune,
+            make            = EXCLUDED.make,
+            model           = EXCLUDED.model,
+            year_extracted  = EXCLUDED.year_extracted,
+            km_extracted    = EXCLUDED.km_extracted,
+            fuel            = EXCLUDED.fuel,
+            transmission    = EXCLUDED.transmission,
+            specs_json      = EXCLUDED.specs_json,
+            scraped_at      = EXCLUDED.scraped_at,
+            raw_payload     = EXCLUDED.raw_payload
         """,
-        row,
+        {**row, "specs_json": specs, "raw_payload": payload},
+    )
+
+
+def record_price(conn: psycopg.Connection, listing_id: str, scraped_at, price) -> None:
+    conn.execute(
+        "INSERT INTO price_history (listing_id, scraped_at, price) VALUES (%s, %s, %s)",
+        (listing_id, scraped_at, price),
     )
