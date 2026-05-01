@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import pickle
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,9 +14,15 @@ MODELS_DIR = Path(__file__).parent.parent / "models"
 
 app = FastAPI(title="OKARS Inference", version="1.0.0")
 
+# CORS origins: development (localhost) + production (Vercel frontend URL from env)
+allowed_origins = ["http://localhost:3000", "http://localhost:3001"]
+frontend_url = os.environ.get("FRONTEND_URL", "").strip()
+if frontend_url:
+    allowed_origins.append(frontend_url)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],
+    allow_origins=allowed_origins,
     allow_methods=["POST", "GET"],
     allow_headers=["*"],
 )
