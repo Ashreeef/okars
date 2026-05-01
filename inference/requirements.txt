@@ -1,7 +1,10 @@
 fastapi>=0.111,<1
 uvicorn[standard]>=0.29,<1
-pandas>=2.2,<3
-lightgbm>=4.3,<5
-pydantic>=2.7,<3
 gunicorn>=20,<22
+pydantic>=2.7,<3
 python-dotenv>=1.0,<2
+# Pinned to match versions used to train/pickle the models locally (run `pip freeze` to verify)
+lightgbm==4.6.0
+pandas==2.3.3
+numpy==2.4.4
+scikit-learn==1.8.0
