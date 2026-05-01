@@ -79,11 +79,13 @@ class CarInput(BaseModel):
 
 
 @app.get("/health")
+@app.get("/api/health")
 def health():
     return {"status": "ok", "model_version": metadata["version"]}
 
 
 @app.post("/estimate")
+@app.post("/api/estimate")
 def estimate(car: CarInput):
     now = datetime.now(timezone.utc)
     age = max(now.year - car.year, 0)
