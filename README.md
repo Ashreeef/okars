@@ -5,7 +5,31 @@ Scrapes Ouedkniss listings, normalizes them, and trains quantile regression mode
 that produce P10/P50/P90 price estimates.
 
 **Current phase: Phase 2 — continuous pipeline + MVP product**
-Phase 1 (data validation) completed 2026-04-20. Results: 83,041 listings, MdAPE 8.7% on top-20 cohorts.
+Phase 1 (data validation) completed 2026-04-20.
+
+## Results
+
+| | |
+|---|---|
+| Listings collected → kept after cleaning | 238,336 → **83,041** |
+| Train / test split | 66,432 / 16,609 listings |
+| **MdAPE, top-20 car models** (LightGBM P50) | **8.7%** |
+| MdAPE, all listings | 10.1% |
+| Median-by-cohort baseline, top-20 models (no ML) | 10.2% |
+| P10–P90 interval coverage | 77% |
+
+![MdAPE per top-20 car model](docs/mdape_top20_cohorts.png)
+
+MdAPE (median absolute percentage error) is used instead of MAPE because cheap, old cars
+inflate the mean. The full analysis is in
+[`notebooks/04_decision_report.ipynb`](notebooks/04_decision_report.ipynb), and the metrics
+of the trained models are in [`models/metadata.json`](models/metadata.json).
+
+## Data and privacy
+
+- No listing data is committed to this repository: `data/`, `db/` and `.env` are gitignored.
+- The scraper is rate-limited to one request every 2–3 seconds.
+- The MIT license covers the code only, not the listing data.
 
 ---
 
@@ -103,6 +127,7 @@ OKARS/
 │   └── models/           # baseline, LightGBM, evaluation
 ├── inference/            # FastAPI microservice (serves trained models)
 ├── notebooks/            # exploration and reporting only
+├── docs/                 # figures used in this README
 ├── tests/                # pytest — normalization + extraction
 ├── models/               # trained artifacts (gitignored except metadata)
 │   ├── metadata.json     # version, metrics, feature schema
@@ -123,4 +148,10 @@ OKARS/
 - **Raw payload persistence:** every API response is saved to `data/raw/` before parsing.
 - **Privacy:** phone numbers are HMAC-hashed at scrape time. Raw phones never touch disk.
 - **No data committed:** `data/`, `db/`, and `.env` are gitignored.
-- **Notebooks committed with outputs cleared.** Use `nbstripout`.
+- **Notebooks committed with outputs cleared**, except `04_decision_report.ipynb`, kept as the readable report. Use `nbstripout`.
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).

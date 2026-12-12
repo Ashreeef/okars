@@ -40,3 +40,7 @@ kaggle_export/*.csv
 # OS
 .DS_Store
 Thumbs.db
+
+# Editor
+.vscode/
+.idea/
