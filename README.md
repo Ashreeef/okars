@@ -46,7 +46,7 @@ pip install -r requirements.txt
 
 # 3. Copy and fill in environment variables
 cp .env.example .env
-# Edit .env — set DATABASE_URL and PHONE_HASH_SALT at minimum
+# Edit .env — set DATABASE_URL at minimum
 ```
 
 ---
@@ -58,9 +58,6 @@ See `.env.example` for the full list. Required:
 | Variable | Description |
 |---|---|
 | `DATABASE_URL` | Postgres connection string |
-| `PHONE_HASH_SALT` | HMAC salt for phone hashing (generate once, never change) |
-
-Generate a salt: `python -c "import secrets; print(secrets.token_hex(32))"`
 
 ---
 
@@ -146,7 +143,6 @@ OKARS/
 
 - **Rate limit:** 1 req / 2–3s. Never increase without explicit reason.
 - **Raw payload persistence:** every API response is saved to `data/raw/` before parsing.
-- **Privacy:** phone numbers are HMAC-hashed at scrape time. Raw phones never touch disk.
 - **No data committed:** `data/`, `db/`, and `.env` are gitignored.
 - **Notebooks committed with outputs cleared**, except `04_decision_report.ipynb`, kept as the readable report. Use `nbstripout`.
 
